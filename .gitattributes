@@ -1,0 +1,4 @@
+# Normalise line endings in the repository; check text files out with LF everywhere so the
+# installed skill is byte-identical across machines (the installer compares files byte-for-byte).
+* text=auto eol=lf
+*.zip binary

@@ -1,0 +1,11 @@
+Everything Search Agent Skill
+Copyright 2026 The Everything Search Skill Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product does not include or redistribute any voidtools software. It invokes
+the separately installed "Everything" search engine and its "es.exe"
+command-line client, which are products of voidtools and are subject to their
+own license terms (https://www.voidtools.com/). "Everything" and "voidtools"
+are trademarks of voidtools; their use here is descriptive only and does not
+imply affiliation or endorsement.
