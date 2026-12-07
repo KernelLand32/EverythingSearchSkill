@@ -25,6 +25,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILL_NAME = "everything-search"
 SKILL_DIR = os.path.join(REPO, "skills", SKILL_NAME)
 FIXED_TIME = (2026, 1, 1, 0, 0, 0)  # constant timestamps make the archive byte-reproducible
+# Stored, not deflated: compressed bytes depend on the zlib build (Python 3.14 on Windows ships
+# zlib-ng), which would make the archive differ between machines. The skill is only ~100 KB.
 SKIP_DIRS = {"__pycache__"}
 SKIP_SUFFIXES = (".pyc", ".tmp")
 
@@ -63,11 +65,11 @@ def build(out_dir: str) -> str:
     version = next(iter(found.values()))
     os.makedirs(out_dir, exist_ok=True)
     target = os.path.join(out_dir, f"{SKILL_NAME}-{version}.zip")
-    with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+    with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_STORED) as zf:
         for path in skill_files():
             arc = SKILL_NAME + "/" + os.path.relpath(path, SKILL_DIR).replace(os.sep, "/")
             info = zipfile.ZipInfo(arc, date_time=FIXED_TIME)
-            info.compress_type = zipfile.ZIP_DEFLATED
+            info.compress_type = zipfile.ZIP_STORED
             info.external_attr = 0o644 << 16
             with open(path, "rb") as fh:
                 zf.writestr(info, fh.read())

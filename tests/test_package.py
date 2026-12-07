@@ -130,6 +130,28 @@ class TestVersionAndLicence(unittest.TestCase):
         self.assertEqual(found["scripts/everything_search.py"], load_core().__version__)
         self.assertRegex(load_core().__version__, r"^\d+\.\d+\.\d+$")
 
+    def test_release_archive_is_reproducible_and_complete(self):
+        import tempfile
+        import zipfile
+        spec = importlib.util.spec_from_file_location(
+            "build_release", os.path.join(REPO_ROOT, "tools", "build_release.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        with tempfile.TemporaryDirectory() as tmp:
+            first = mod.build(os.path.join(tmp, "a"))
+            second = mod.build(os.path.join(tmp, "b"))
+            with open(first, "rb") as fa, open(second, "rb") as fb:
+                self.assertEqual(fa.read(), fb.read(), "archive is not byte-reproducible")
+            with zipfile.ZipFile(first) as zf:
+                infos = zf.infolist()
+                names = sorted(i.filename for i in infos)
+        expected = sorted("everything-search/" + os.path.relpath(p, SKILL_DIR).replace(os.sep, "/")
+                          for p in mod.skill_files())
+        self.assertEqual(names, expected)
+        self.assertIn("everything-search/SKILL.md", names)
+        # stored entries: no dependence on the local zlib build
+        self.assertTrue(all(i.compress_type == zipfile.ZIP_STORED for i in infos))
+
     def test_licence_files_are_the_unmodified_apache_2_text(self):
         for path in (os.path.join(REPO_ROOT, "LICENSE"), os.path.join(SKILL_DIR, "LICENSE.txt")):
             with open(path, "rb") as fh:
