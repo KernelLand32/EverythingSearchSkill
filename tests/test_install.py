@@ -127,6 +127,23 @@ class TestInstaller(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(fake_home, ".claude", "skills", "everything-search", "SKILL.md")))
         self.assertFalse(os.path.exists(os.path.join(fake_home, ".codex")))
 
+    def test_list_tells_linked_folders_from_missing_agents(self):
+        # e.g. ~/.claude/skills is a junction to ~/.agents/skills: the second preset is "linked".
+        rows = [{"source": "agent:claude", "skills_dir": self.skills, "target": self.target},
+                {"source": "agent:agents", "skills_dir": self.skills, "target": self.target,
+                 "skip": "same folder as agent:claude (linked)"},
+                {"source": "agent:codex", "skills_dir": "x", "target": "x",
+                 "skip": "~/.codex not found (agent not installed)"}]
+        real = inst.resolve_targets
+        inst.resolve_targets = lambda agents, dests: [dict(r) for r in rows]
+        try:
+            rc, out, _ = run("--list")
+        finally:
+            inst.resolve_targets = real
+        self.assertEqual(rc, 0)
+        states = {line.split()[0]: line.split()[1] for line in out.splitlines() if line.strip()}
+        self.assertEqual(states, {"claude": "missing", "agents": "linked", "codex": "agent"})
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -182,7 +182,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.list:
         rows = resolve_targets(["all"], [])
         for r in rows:
-            r["state"] = "agent not found" if "skip" in r else state_of(r["target"])
+            if "skip" not in r:
+                r["state"] = state_of(r["target"])
+            else:  # a linked folder is reported under the agent that saw it first
+                r["state"] = "linked" if r["skip"].startswith("same folder") else "agent not found"
         if args.json:
             print(json.dumps(rows, indent=2))
         else:

@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## 1.0.0 - 2026-12-07
+## 1.0.0 - 2026-12-08
 
 First public release.
 
@@ -27,7 +27,8 @@ First public release.
     folders and `PATH`; `EVERYTHING_INSTANCE` for named instances such as the 1.5 alpha's `1.5a`;
   - `doctor`: installation, connection, engine versions, latency and a round-trip search.
 - `tools/install_skill.py`: install, update (`--agent`, `--dest`), verify (`--check`) or preview
-  (`--dry-run`) the skill in agent skills folders; refuses to overwrite a folder holding another skill.
+  (`--dry-run`) the skill in agent skills folders; refuses to overwrite a folder holding another skill;
+  folders linked to each other (junctions/symlinks) are installed once and listed as `linked`.
 - `tools/build_release.py`: reproducible `dist/everything-search-<version>.zip`.
 - Test suite (unit, live integration, every documented recipe, docs links, packaging and privacy checks,
   installer), GitHub Actions workflow, `SECURITY.md`, `CONTRIBUTING.md`, Apache-2.0 `LICENSE` and `NOTICE`.
